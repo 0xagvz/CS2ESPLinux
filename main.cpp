@@ -155,6 +155,8 @@ int main()
     uint64_t manager = readValue<uint64_t>(base + 0x4902A98); // CAMBIAR LUEGO EN CADA ACTUALIZACION
     uint64_t entityList = readValue<uint64_t>(base + 0x48f2690); // CAMBIAR LUEGO EN CADA ACTUALIZACION
 
+    bool visto[512] = {false};
+
     // For all entities in the manager...
     for (int i = 0; i < 128; i++)
     {
@@ -179,6 +181,12 @@ int main()
 
         if (player.controller == 0)
             continue;
+
+        // The manager repeats the same pawn in several slots: keep only the first
+        if (visto[player.pawnId])
+            continue;
+
+        visto[player.pawnId] = true;
 
         player.scene = readValue<uint64_t>(player.pawn + 0x4A0);
 
