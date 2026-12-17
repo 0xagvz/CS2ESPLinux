@@ -17,6 +17,8 @@ A small educational C++ proof of concept ESP (Extra Sensory Perception) cheat fo
 
 Compile with `make` (or `make CXX=clang++` to use Clang). Run `make clean` to remove the generated executable.
 
+The scanner and its public data types live in `core/`, independently of the current console entry point in `main.cpp`. A future Qt interface can use the core API without introducing Qt dependencies into it.
+
 ## To Do
 - [ ] Make an ESP Overlay
 - [ ] Auto-regenerate offsets of manager and entitylist
