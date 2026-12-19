@@ -14,6 +14,13 @@ namespace cheatcs::core
 {
 namespace
 {
+    
+// Hardcoded offsets
+constexpr uint64_t kManagerOffset = 0x4903818;
+constexpr uint64_t kEntityListOffset = 0x48f3410;
+constexpr uint64_t kPlayerPawnVTableOffset = 0x44D6F30;
+constexpr uint64_t kViewMatrixOffset = 0x4911D40;
+constexpr uint64_t kLocalPlayerPawnOffset = 0x490A6F8;
 
 std::vector<uint32_t> getProcessIdsByName(const std::string &processName)
 {
@@ -152,8 +159,18 @@ ScanResult CS2Core::scanPlayers() const
     }
 
     const uint64_t base = process.clientBaseAddress;
-    const uint64_t manager = memory.readValue<uint64_t>(base + 0x4902A98);
-    const uint64_t entityList = memory.readValue<uint64_t>(base + 0x48f2690);
+    if (!memory.read(base + kViewMatrixOffset,
+                     result.viewMatrix.data(),
+                     result.viewMatrix.size() * sizeof(float)))
+    {
+        result.error = "Failed to read view matrix";
+        return result;
+    }
+
+    const uint64_t manager = memory.readValue<uint64_t>(base + kManagerOffset);
+    const uint64_t entityList = memory.readValue<uint64_t>(base + kEntityListOffset);
+    const uint64_t localPawn =
+        memory.readValue<uint64_t>(base + kLocalPlayerPawnOffset);
     std::array<bool, 0x4000> seen{};
 
     for (int i = 0; i < 128; i++)
@@ -164,7 +181,11 @@ ScanResult CS2Core::scanPlayers() const
         if (player.pawn == 0)
             continue;
 
-        if (memory.readValue<uint64_t>(player.pawn) != base + 0x44D6170)
+        if (player.pawn == localPawn)
+            continue;
+
+        if (memory.readValue<uint64_t>(player.pawn) !=
+            base + kPlayerPawnVTableOffset)
             continue;
 
         const uint32_t handle = memory.readValue<uint32_t>(player.pawn + 0x1444);

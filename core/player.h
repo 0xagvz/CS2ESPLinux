@@ -1,6 +1,7 @@
 #ifndef CHEATCS_CORE_PLAYER_H
 #define CHEATCS_CORE_PLAYER_H
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -42,6 +43,7 @@ struct ScanResult
 {
     std::vector<ProcessInfo> processes;
     std::vector<Player> players;
+    std::array<float, 16> viewMatrix{};
     std::string error;
 };
 

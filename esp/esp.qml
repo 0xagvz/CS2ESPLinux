@@ -29,15 +29,35 @@ Window {
 
     Component.onCompleted: visible = true
 
-    /* Box example
-    Loader {
-        source: "./box.qml"
-        x: 600
-        y: 300
-        width: 60
-        height: 120
-        onLoaded: {
-            item.health = 75
+    Item {
+        id: overlayRoot
+        anchors.fill: parent
+
+        Repeater {
+            model: espModel
+
+            delegate: Box {
+                required property real sx
+                required property real sy
+                required property real bw
+                required property real bh
+                required property real hp
+                required property bool draw
+                required property string teamColor
+
+                visible: draw
+                x: sx
+                y: sy
+                width: bw
+                height: bh
+                health: hp
+                boxColor: teamColor
+            }
         }
-    } */ 
+
+        Intro {
+            anchors.fill: parent
+            onFinished: visible = false
+        }
+    }
 }
